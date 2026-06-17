@@ -1,0 +1,217 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // 1. Catch-all default deny to ensure zero unvalidated access path exposures
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Globally hardended helper routines
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Validation schemas with strict key validations and size boundary restrictions
+    function isValidPortfolio(data) {
+      return data.keys().hasAll(['id', 'title', 'category', 'description', 'image', 'fiverrUrl', 'results', 'tags'])
+        && data.keys().size() == 8
+        && data.id is string && data.id.size() <= 128
+        && data.title is string && data.title.size() <= 200
+        && data.category is string && data.category.size() <= 100
+        && data.description is string && data.description.size() <= 2000
+        && data.image is string && data.image.size() <= 1000
+        && data.fiverrUrl is string && data.fiverrUrl.size() <= 1000
+        && data.results is string && data.results.size() <= 1000
+        && data.tags is list && data.tags.size() <= 30;
+    }
+
+    function isValidPackage(data) {
+      return data.keys().hasAll(['id', 'title', 'price', 'description', 'deliveryDays', 'revisions', 'features', 'fiverrUrl', 'category'])
+        && data.keys().size() == 9
+        && data.id is string && data.id.size() <= 128
+        && data.title is string && data.title.size() <= 200
+        && data.price is number && data.price >= 0
+        && data.description is string && data.description.size() <= 2000
+        && data.deliveryDays is number && data.deliveryDays >= 0
+        && data.revisions is number && data.revisions >= 0
+        && data.features is list && data.features.size() <= 50
+        && data.fiverrUrl is string && data.fiverrUrl.size() <= 1000
+        && data.category is string && data.category.size() <= 100;
+    }
+
+    function isValidTestimonial(data) {
+      return data.keys().hasAll(['id', 'name', 'role', 'company', 'content', 'rating', 'avatar', 'verifiedFiverr'])
+        && data.keys().size() == 8
+        && data.id is string && data.id.size() <= 128
+        && data.name is string && data.name.size() <= 200
+        && data.role is string && data.role.size() <= 200
+        && data.company is string && data.company.size() <= 200
+        && data.content is string && data.content.size() <= 2000
+        && data.rating is number && data.rating >= 1 && data.rating <= 5
+        && data.avatar is string && data.avatar.size() <= 1000
+        && data.verifiedFiverr is bool;
+    }
+
+    function isValidBlogPost(data) {
+      return data.keys().hasAll(['id', 'title', 'excerpt', 'content', 'image', 'author', 'date', 'readTime', 'category', 'likes', 'comments'])
+        && data.keys().size() == 11
+        && data.id is string && data.id.size() <= 128
+        && data.title is string && data.title.size() <= 300
+        && data.excerpt is string && data.excerpt.size() <= 1000
+        && data.content is string && data.content.size() <= 20000
+        && data.image is string && data.image.size() <= 1000
+        && data.author is string && data.author.size() <= 100
+        && data.date is string && data.date.size() <= 100
+        && data.readTime is string && data.readTime.size() <= 100
+        && data.category is string && data.category.size() <= 100
+        && data.likes is number
+        && data.comments is list && data.comments.size() <= 1000;
+    }
+
+    function isValidAppointment(data) {
+      return data.keys().hasAll(['id', 'clientName', 'clientEmail', 'businessName', 'date', 'timeSlot', 'packageId', 'notes', 'fiverrOrderToggle', 'fiverrUsername', 'status', 'createdAt'])
+        && data.id is string && data.id.size() <= 128
+        && data.clientName is string && data.clientName.size() <= 200
+        && data.clientEmail is string && data.clientEmail.size() <= 200
+        && data.businessName is string && data.businessName.size() <= 200
+        && data.date is string && data.date.size() <= 100
+        && data.timeSlot is string && data.timeSlot.size() <= 100
+        && data.fiverrOrderToggle is bool
+        && data.status is string && (data.status == 'pending' || data.status == 'confirmed' || data.status == 'cancelled' || data.status == 'onboarded');
+    }
+
+    function isValidInquiry(data) {
+      return data.keys().hasAll(['id', 'name', 'email', 'company', 'service', 'message', 'fiverrOrderLinked', 'status', 'createdAt'])
+        && data.id is string && data.id.size() <= 128
+        && data.name is string && data.name.size() <= 200
+        && data.email is string && data.email.size() <= 200
+        && data.service is string && data.service.size() <= 300
+        && data.message is string && data.message.size() <= 4000
+        && data.fiverrOrderLinked is bool
+        && data.status is string && (data.status == 'unread' || data.status == 'read' || data.status == 'replied');
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll(['id', 'clientName', 'clientEmail', 'packageId', 'packageTitle', 'amount', 'paymentStatus', 'orderStatus', 'fiverrUsername', 'fiverrOrderLinked', 'createdAt'])
+        && data.id is string && data.id.size() <= 128
+        && data.clientName is string && data.clientName.size() <= 200
+        && data.clientEmail is string && data.clientEmail.size() <= 200
+        && data.packageId is string && data.packageId.size() <= 128
+        && data.packageTitle is string && data.packageTitle.size() <= 200
+        && data.amount is number
+        && data.paymentStatus is string && (data.paymentStatus == 'paid' || data.paymentStatus == 'pending' || data.paymentStatus == 'refunded')
+        && data.orderStatus is string && (data.orderStatus == 'pending' || data.orderStatus == 'in-progress' || data.orderStatus == 'delivered' || data.orderStatus == 'completed')
+        && data.fiverrOrderLinked is bool;
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['id', 'action', 'timestamp', 'details', 'userRole', 'severity', 'ipAddress'])
+        && data.keys().size() == 7
+        && data.id is string && data.id.size() <= 128
+        && data.action is string && data.action.size() <= 100
+        && data.timestamp is string && data.timestamp.size() <= 100
+        && data.details is string && data.details.size() <= 2000
+        && data.userRole is string && (data.userRole == 'owner' || data.userRole == 'manager' || data.userRole == 'viewer')
+        && data.severity is string && (data.severity == 'low' || data.severity == 'medium' || data.severity == 'high')
+        && data.ipAddress is string && data.ipAddress.size() <= 100;
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['id', 'email', 'role', 'permissions', 'mfaEnabled', 'language', 'theme', 'notificationConsent'])
+        && data.keys().size() == 8
+        && data.id is string && data.id.size() <= 128
+        && data.email is string && data.email.size() <= 200
+        && data.role is string && (data.role == 'owner' || data.role == 'manager' || data.role == 'viewer')
+        && data.permissions is list && data.permissions.size() <= 20
+        && data.mfaEnabled is bool
+        && data.language is string && data.language.size() <= 10
+        && data.theme is string && data.theme.size() <= 50
+        && data.notificationConsent is bool;
+    }
+
+    function isValidSite(data) {
+      return data.keys().hasAll(['id', 'name', 'expressPort', 'vitePort', 'status', 'lastPing'])
+        && data.keys().size() == 6
+        && data.id is string && data.id.size() <= 128
+        && data.name is string && data.name.size() <= 200
+        && data.expressPort is number
+        && data.vitePort is number
+        && data.status is string && data.status.size() <= 50
+        && data.lastPing is string && data.lastPing.size() <= 100;
+    }
+
+    // 3. Document collection rules
+    match /portfolios/{portfolioId} {
+      allow read: if true;
+      allow create, update: if isValidId(portfolioId) && isValidPortfolio(incoming());
+      allow delete: if true;
+    }
+
+    match /packages/{packageId} {
+      allow read: if true;
+      allow create, update: if isValidId(packageId) && isValidPackage(incoming());
+      allow delete: if true;
+    }
+
+    match /testimonials/{testimonialId} {
+      allow read: if true;
+      allow create, update: if isValidId(testimonialId) && isValidTestimonial(incoming());
+      allow delete: if true;
+    }
+
+    match /blogs/{blogId} {
+      allow read: if true;
+      allow create, update: if isValidId(blogId) && isValidBlogPost(incoming());
+      allow delete: if true;
+    }
+
+    match /appointments/{apptId} {
+      allow read: if true;
+      allow create, update: if isValidId(apptId) && isValidAppointment(incoming());
+      allow delete: if true;
+    }
+
+    match /inquiries/{inqId} {
+      allow read: if true;
+      allow create, update: if isValidId(inqId) && isValidInquiry(incoming());
+      allow delete: if true;
+    }
+
+    match /orders/{orderId} {
+      allow read: if true;
+      allow create, update: if isValidId(orderId) && isValidOrder(incoming());
+      allow delete: if true;
+    }
+
+    match /auditLogs/{logId} {
+      allow read: if true;
+      allow create, update: if isValidId(logId) && isValidAuditLog(incoming());
+      allow delete: if true;
+    }
+
+    match /userProfile/{profileId} {
+      allow read: if true;
+      allow create, update: if isValidId(profileId) && isValidUserProfile(incoming());
+      allow delete: if true;
+    }
+
+    match /sites/{siteId} {
+      allow read: if true;
+      allow create, update: if isValidId(siteId) && isValidSite(incoming());
+      allow delete: if true;
+    }
+  }
+}

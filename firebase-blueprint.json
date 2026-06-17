@@ -1,0 +1,224 @@
+{
+  "entities": {
+    "PortfolioItem": {
+      "title": "PortfolioItem",
+      "description": "Portfolio item showcasing custom software systems, SEO structures, or storefront projects.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "image": { "type": "string" },
+        "fiverrUrl": { "type": "string" },
+        "results": { "type": "string" },
+        "tags": {
+          "type": "array",
+          "description": "Stack or features tags"
+        }
+      },
+      "required": ["id", "title", "category", "description", "image", "fiverrUrl", "results", "tags"]
+    },
+    "ServicePackage": {
+      "title": "ServicePackage",
+      "description": "Premium service package or gig details offered inside the store.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "price": { "type": "number" },
+        "description": { "type": "string" },
+        "deliveryDays": { "type": "number" },
+        "revisions": { "type": "number" },
+        "features": {
+          "type": "array",
+          "description": "Included deliverables"
+        },
+        "fiverrUrl": { "type": "string" },
+        "category": { "type": "string" }
+      },
+      "required": ["id", "title", "price", "description", "deliveryDays", "revisions", "features", "fiverrUrl", "category"]
+    },
+    "Testimonial": {
+      "title": "Testimonial",
+      "description": "Real verified customer reviews regarding design or speed results.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "role": { "type": "string" },
+        "company": { "type": "string" },
+        "content": { "type": "string" },
+        "rating": { "type": "number" },
+        "avatar": { "type": "string" },
+        "verifiedFiverr": { "type": "boolean" }
+      },
+      "required": ["id", "name", "role", "company", "content", "rating", "avatar", "verifiedFiverr"]
+    },
+    "BlogPost": {
+      "title": "BlogPost",
+      "description": "SEO educational blog content detailing structured schema markup and layout optimization.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "excerpt": { "type": "string" },
+        "content": { "type": "string" },
+        "image": { "type": "string" },
+        "author": { "type": "string" },
+        "date": { "type": "string" },
+        "readTime": { "type": "string" },
+        "category": { "type": "string" },
+        "likes": { "type": "number" },
+        "comments": {
+          "type": "array",
+          "description": "List of nested comment objects"
+        }
+      },
+      "required": ["id", "title", "excerpt", "content", "image", "author", "date", "readTime", "category", "likes", "comments"]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "Scheduled technical briefing or consultation request.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "clientName": { "type": "string" },
+        "clientEmail": { "type": "string" },
+        "businessName": { "type": "string" },
+        "date": { "type": "string" },
+        "timeSlot": { "type": "string" },
+        "packageId": { "type": "string" },
+        "notes": { "type": "string" },
+        "fiverrOrderToggle": { "type": "boolean" },
+        "fiverrUsername": { "type": "string" },
+        "status": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "clientName", "clientEmail", "date", "timeSlot", "fiverrOrderToggle", "status", "createdAt"]
+    },
+    "LeadInquiry": {
+      "title": "LeadInquiry",
+      "description": "Secure inquiry message submitted from the home page.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "company": { "type": "string" },
+        "service": { "type": "string" },
+        "message": { "type": "string" },
+        "fiverrOrderLinked": { "type": "boolean" },
+        "status": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "name", "email", "service", "message", "fiverrOrderLinked", "status", "createdAt"]
+    },
+    "StoreOrder": {
+      "title": "StoreOrder",
+      "description": "Verified store order placed for a high-performance package.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "clientName": { "type": "string" },
+        "clientEmail": { "type": "string" },
+        "packageId": { "type": "string" },
+        "packageTitle": { "type": "string" },
+        "amount": { "type": "number" },
+        "paymentStatus": { "type": "string" },
+        "orderStatus": { "type": "string" },
+        "fiverrUsername": { "type": "string" },
+        "fiverrOrderLinked": { "type": "boolean" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "clientName", "clientEmail", "packageId", "packageTitle", "amount", "paymentStatus", "orderStatus", "fiverrOrderLinked", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Cryptographic or standard access log mapped for administrator security panels.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "action": { "type": "string" },
+        "timestamp": { "type": "string" },
+        "details": { "type": "string" },
+        "userRole": { "type": "string" },
+        "severity": { "type": "string" },
+        "ipAddress": { "type": "string" }
+      },
+      "required": ["id", "action", "timestamp", "details", "userRole", "severity", "ipAddress"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Active administrator settings and brand setup parameters.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string" },
+        "permissions": { "type": "array" },
+        "mfaEnabled": { "type": "boolean" },
+        "language": { "type": "string" },
+        "theme": { "type": "string" },
+        "notificationConsent": { "type": "boolean" }
+      },
+      "required": ["id", "email", "role", "permissions", "mfaEnabled", "language", "theme", "notificationConsent"]
+    },
+    "Site": {
+      "title": "Site",
+      "description": "Multi-site deployment item registered in panel.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "expressPort": { "type": "number" },
+        "vitePort": { "type": "number" },
+        "status": { "type": "string" },
+        "lastPing": { "type": "string" }
+      },
+      "required": ["id", "name", "expressPort", "vitePort", "status", "lastPing"]
+    }
+  },
+  "firestore": {
+    "portfolios": {
+      "schema": "PortfolioItem",
+      "description": "Collection of bespoke design portfolio entries."
+    },
+    "packages": {
+      "schema": "ServicePackage",
+      "description": "Collection of purchasable service packages."
+    },
+    "testimonials": {
+      "schema": "Testimonial",
+      "description": "Collection of student & company verified feedback."
+    },
+    "blogs": {
+      "schema": "BlogPost",
+      "description": "Collection of structural SEO education articles."
+    },
+    "appointments": {
+      "schema": "Appointment",
+      "description": "Schedule of consultations with fiverr username links."
+    },
+    "inquiries": {
+      "schema": "LeadInquiry",
+      "description": "Forms filled by potential clients for tailored digital solutions."
+    },
+    "orders": {
+      "schema": "StoreOrder",
+      "description": "Orders submitted directly from payment checkout modal flow."
+    },
+    "auditLogs": {
+      "schema": "AuditLog",
+      "description": "High integrity access, change, and key-rotation log tracker."
+    },
+    "userProfile": {
+      "schema": "UserProfile",
+      "description": "Metadata settings collection matching the active user role."
+    },
+    "sites": {
+      "schema": "Site",
+      "description": "Port tracking registry for multiple modular development branches."
+    }
+  }
+}

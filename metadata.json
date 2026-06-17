@@ -1,0 +1,6 @@
+{
+  "name": "SMAHWEB",
+  "description": "SMAHWEB - Secure Modern Applications & Hardware. Premium custom web development, SEO structures, and dynamic web portals.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
